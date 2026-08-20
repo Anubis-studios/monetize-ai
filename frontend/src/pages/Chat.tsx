@@ -13,7 +13,7 @@ interface Message {
 
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([
-    { id: '0', role: 'agent', text: 'Hello! I'm MonetizeAI with real AI capabilities. I can help you build businesses, generate content, analyze markets, and automate tasks. What would you like to create today?', timestamp: Date.now(), provider: 'ai' }
+    { id: '0', role: 'agent', text: "Hello! I'm MonetizeAI with real AI capabilities. I can help you build businesses, generate content, analyze markets, and automate tasks. What would you like to create today?", timestamp: Date.now(), provider: 'ai' }
   ])
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
@@ -52,7 +52,7 @@ export default function Chat() {
       const agentMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'agent',
-        text: data.response || 'I'm processing your request...',
+        text: data.response || "I'm processing your request...",
         timestamp: Date.now(),
         provider: data.provider || 'fallback'
       }
@@ -61,7 +61,7 @@ export default function Chat() {
       const agentMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'agent',
-        text: 'I'm currently offline. Please ensure the backend is running.',
+        text: "I'm currently offline. Please ensure the backend is running.",
         timestamp: Date.now(),
         provider: 'offline'
       }
