@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import { 
   Server, Bell, Moon, Sun, 
-  RefreshCw, Power, Info, ChevronRight 
+  RefreshCw, Power, Info, ChevronRight, LogOut
 } from 'lucide-react'
+import { useAuthStore } from '../store/authStore'
 
 interface ButtonItem {
   icon: React.ElementType
@@ -34,13 +36,20 @@ export default function Settings() {
   const [darkMode, setDarkMode] = useState(true)
   const [notifications, setNotifications] = useState(true)
   const [autoStart, setAutoStart] = useState(false)
+  const logout = useAuthStore(s => s.logout)
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
 
   const handleStartAgent = async () => {
     try {
       await fetch('http://localhost:8000/api/agent/start', { method: 'POST' })
       alert('Agent started!')
     } catch (e) {
-      alert('Could not start agent. Backend may be offline.')
+      alert('Could not start agent.')
     }
   }
 
@@ -57,53 +66,23 @@ export default function Settings() {
     {
       title: 'Agent Control',
       items: [
-        { 
-          icon: Power, 
-          label: 'Start Agent', 
-          action: handleStartAgent,
-          color: 'text-green-400',
-          type: 'button'
-        },
-        { 
-          icon: Power, 
-          label: 'Stop Agent', 
-          action: handleStopAgent,
-          color: 'text-red-400',
-          type: 'button'
-        },
-        { 
-          icon: RefreshCw, 
-          label: 'Restart Agent', 
-          action: () => { handleStopAgent(); setTimeout(handleStartAgent, 1000) },
-          color: 'text-agent-cyan',
-          type: 'button'
-        },
+        { icon: Power, label: 'Start Agent', action: handleStartAgent, color: 'text-green-400', type: 'button' },
+        { icon: Power, label: 'Stop Agent', action: handleStopAgent, color: 'text-red-400', type: 'button' },
+        { icon: RefreshCw, label: 'Restart Agent', action: () => { handleStopAgent(); setTimeout(handleStartAgent, 1000) }, color: 'text-agent-cyan', type: 'button' },
       ]
     },
     {
       title: 'Preferences',
       items: [
-        { 
-          icon: darkMode ? Moon : Sun, 
-          label: 'Dark Mode', 
-          toggle: darkMode, 
-          onToggle: () => setDarkMode(!darkMode),
-          type: 'toggle'
-        },
-        { 
-          icon: Bell, 
-          label: 'Notifications', 
-          toggle: notifications, 
-          onToggle: () => setNotifications(!notifications),
-          type: 'toggle'
-        },
-        { 
-          icon: Server, 
-          label: 'Auto-Start on Launch', 
-          toggle: autoStart, 
-          onToggle: () => setAutoStart(!autoStart),
-          type: 'toggle'
-        },
+        { icon: darkMode ? Moon : Sun, label: 'Dark Mode', toggle: darkMode, onToggle: () => setDarkMode(!darkMode), type: 'toggle' },
+        { icon: Bell, label: 'Notifications', toggle: notifications, onToggle: () => setNotifications(!notifications), type: 'toggle' },
+        { icon: Server, label: 'Auto-Start on Launch', toggle: autoStart, onToggle: () => setAutoStart(!autoStart), type: 'toggle' },
+      ]
+    },
+    {
+      title: 'Account',
+      items: [
+        { icon: LogOut, label: 'Logout', action: handleLogout, color: 'text-red-400', type: 'button' },
       ]
     },
     {
@@ -112,7 +91,7 @@ export default function Settings() {
         { icon: Info, label: 'Memory Management', desc: 'Clear old memories', type: 'nav' },
         { icon: Info, label: 'Security', desc: 'API keys & encryption', type: 'nav' },
         { icon: Info, label: 'Network', desc: 'Connection settings', type: 'nav' },
-        { icon: Info, label: 'About', desc: 'v2.0.0 — Ultimate Agent', type: 'nav' },
+        { icon: Info, label: 'About', desc: 'v2.1.0 — Ultimate Agent', type: 'nav' },
       ]
     }
   ]
@@ -186,7 +165,7 @@ export default function Settings() {
       ))}
 
       <div className="text-center text-xs text-gray-600 pt-4">
-        <p>MonetizeAI v2.0.0 — Ultimate Edition</p>
+        <p>MonetizeAI v2.1.0 — Ultimate Edition</p>
         <p className="mt-1">Self-Learning • Self-Aware • Zero-Cost</p>
       </div>
     </div>

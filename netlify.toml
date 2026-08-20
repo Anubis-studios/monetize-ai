@@ -17,3 +17,9 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Custom domain (uncomment after DNS setup)
+# [[domainRedirects]]
+#   from = "resonant-brigadeiros-e91d08.netlify.app"
+#   to = "monetizeai.com"
+#   status = 301

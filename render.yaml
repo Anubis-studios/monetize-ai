@@ -2,7 +2,7 @@ services:
   - type: web
     name: monetizeai
     env: docker
-    dockerfilePath: ./Dockerfile
+    dockerfilePath: ./Dockerfile.alt
     plan: free
     healthCheckPath: /api
     envVars:
@@ -10,3 +10,15 @@ services:
         value: "1"
       - key: PORT
         value: "8000"
+      - key: AI_PROVIDER
+        value: "ollama"
+      - key: OLLAMA_URL
+        value: "http://localhost:11434"
+      - key: OLLAMA_MODEL
+        value: "llama3.2:3b"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: "gpt-4o-mini"
+      - key: JWT_SECRET
+        generateValue: true

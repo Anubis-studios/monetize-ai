@@ -1,23 +1,24 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Send, Bot, User, Sparkles } from 'lucide-react'
-import { useAgentStore } from '../store/agentStore'
+import { useAuthStore } from '../store/authStore'
 
 interface Message {
   id: string
   role: 'user' | 'agent'
   text: string
   timestamp: number
+  provider?: string
 }
 
 export default function Chat() {
   const [messages, setMessages] = useState<Message[]>([
-    { id: '0', role: 'agent', text: 'Greetings! I am MonetizeAI. I can help you build businesses, generate content, automate tasks, and earn money. What would you like to do today?', timestamp: Date.now() }
+    { id: '0', role: 'agent', text: 'Hello! I'm MonetizeAI with real AI capabilities. I can help you build businesses, generate content, analyze markets, and automate tasks. What would you like to create today?', timestamp: Date.now(), provider: 'ai' }
   ])
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
-  const sendChat = useAgentStore(s => s.sendChat)
+  const token = useAuthStore(s => s.token)
 
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -38,20 +39,31 @@ export default function Chat() {
     setTyping(true)
 
     try {
-      const response = await sendChat(input)
+      const res = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:8000'}/api/ai/chat`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ message: input }),
+      })
+      const data = await res.json()
+
       const agentMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'agent',
-        text: response,
-        timestamp: Date.now()
+        text: data.response || 'I'm processing your request...',
+        timestamp: Date.now(),
+        provider: data.provider || 'fallback'
       }
       setMessages(prev => [...prev, agentMsg])
     } catch (e) {
       const agentMsg: Message = {
         id: (Date.now() + 1).toString(),
         role: 'agent',
-        text: 'I apologize, but I am currently offline. Please ensure the backend server is running.',
-        timestamp: Date.now()
+        text: 'I'm currently offline. Please ensure the backend is running.',
+        timestamp: Date.now(),
+        provider: 'offline'
       }
       setMessages(prev => [...prev, agentMsg])
     }
@@ -63,6 +75,24 @@ export default function Chat() {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSend()
+    }
+  }
+
+  const getProviderColor = (provider?: string) => {
+    switch(provider) {
+      case 'ollama': return 'text-green-400'
+      case 'openai': return 'text-blue-400'
+      case 'fallback': return 'text-yellow-400'
+      default: return 'text-gray-400'
+    }
+  }
+
+  const getProviderLabel = (provider?: string) => {
+    switch(provider) {
+      case 'ollama': return 'Local AI'
+      case 'openai': return 'OpenAI'
+      case 'fallback': return 'Smart Mode'
+      default: return 'AI'
     }
   }
 
@@ -90,10 +120,17 @@ export default function Chat() {
                   ? 'glass-card rounded-tl-none'
                   : 'bg-agent-teal/20 rounded-tr-none border border-agent-teal/30'
               }`}>
-                <p className="text-sm leading-relaxed">{msg.text}</p>
-                <span className="text-[10px] text-gray-600 mt-1 block">
-                  {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
+                <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+                <div className="flex items-center gap-2 mt-1">
+                  <span className="text-[10px] text-gray-600">
+                    {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  {msg.role === 'agent' && msg.provider && (
+                    <span className={`text-[10px] ${getProviderColor(msg.provider)}`}>
+                      {getProviderLabel(msg.provider)}
+                    </span>
+                  )}
+                </div>
               </div>
             </motion.div>
           ))}
@@ -141,7 +178,7 @@ export default function Chat() {
         </div>
         <div className="flex items-center gap-1 mt-2 text-[10px] text-gray-600 justify-center">
           <Sparkles size={10} />
-          <span>Powered by MonetizeAI Self-Learning Engine</span>
+          <span>Powered by Real AI — Ollama / OpenAI / Smart Fallback</span>
         </div>
       </div>
     </div>
