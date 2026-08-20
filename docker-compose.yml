@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  monetizeai:
+    build:
+      context: .
+      dockerfile: Dockerfile.alt
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PORT=8000
+    volumes:
+      - agent_memory:/app/backend/memory
+    restart: unless-stopped
+
+volumes:
+  agent_memory:
